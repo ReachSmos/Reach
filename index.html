@@ -2,49 +2,48 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>❤️ Beautiful Heart ❤️</title>
 
 <style>
-
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-}
-
 body{
+    margin:0;
     overflow:hidden;
     background:#080817;
-    font-family:Arial, sans-serif;
+    font-family:Arial,sans-serif;
 }
 
 canvas{
     position:absolute;
-    top:0;
-    left:0;
+    inset:0;
 }
 
 .heart-text{
     position:absolute;
-    bottom:120px;
     width:100%;
+    bottom:120px;
     text-align:center;
     color:#ffb6c1;
     font-size:35px;
     font-weight:bold;
-    z-index:10;
     text-shadow:0 0 20px #ff4d6d;
 }
 
 .sub-text{
     position:absolute;
-    bottom:80px;
     width:100%;
+    bottom:85px;
     text-align:center;
     color:white;
-    font-size:16px;
-    z-index:10;
+}
+
+.countdown{
+    position:absolute;
+    width:100%;
+    bottom:45px;
+    text-align:center;
+    color:#ffd6e0;
+    font-weight:bold;
 }
 
 .music-btn{
@@ -52,14 +51,13 @@ canvas{
     top:20px;
     right:20px;
     z-index:100;
-    padding:10px 20px;
     border:none;
     border-radius:20px;
-    cursor:pointer;
     background:#ff4d6d;
     color:white;
+    cursor:pointer;
+    padding:10px 20px;
 }
-
 </style>
 </head>
 <body>
@@ -71,11 +69,15 @@ canvas{
 <canvas id="canvas"></canvas>
 
 <div class="heart-text">
-Reach sl ke mnk eg
+Reach sl ke mnk eg ❤️
 </div>
 
 <div class="sub-text">
 Love is not be a partner.It's like to see your love happy.
+</div>
+
+<div class="countdown" id="countdown">
+Loading...
 </div>
 
 <audio id="bgmusic" loop>
@@ -84,20 +86,17 @@ Love is not be a partner.It's like to see your love happy.
 
 <script>
 
-const canvas = document.getElementById('canvas');
-const ctx = canvas.getContext('2d');
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
 
 canvas.width = window.innerWidth;
 canvas.height = window.innerHeight;
 
-const cx = canvas.width/2;
-const cy = canvas.height/2-50;
-
-function hx(t){
-    return 16 * Math.pow(Math.sin(t),3);
+function heartX(t){
+    return 16*Math.sin(t)**3;
 }
 
-function hy(t){
+function heartY(t){
     return 13*Math.cos(t)
         -5*Math.cos(2*t)
         -2*Math.cos(3*t)
@@ -106,74 +105,182 @@ function hy(t){
 
 const stars = [];
 
-for(let i=0;i<150;i++){
+for(let i=0;i<200;i++){
     stars.push({
         x:Math.random()*canvas.width,
         y:Math.random()*canvas.height,
-        r:Math.random()*3+1
+        size:Math.random()*3+1,
+        alpha:Math.random()
     });
 }
 
-const hearts=[];
+const hearts = [];
 
 setInterval(()=>{
     hearts.push({
         x:Math.random()*canvas.width,
         y:-20,
-        size:Math.random()*10+10
+        size:Math.random()*20+10,
+        speed:Math.random()*2+1
     });
-},300);
+},250);
+
+const fireworks=[];
+
+setInterval(()=>{
+
+    fireworks.push({
+        x:Math.random()*canvas.width,
+        y:Math.random()*canvas.height/2,
+        particles:Array.from(
+            {length:50},
+            ()=>({
+                dx:(Math.random()-0.5)*12,
+                dy:(Math.random()-0.5)*12,
+                life:60
+            })
+        )
+    });
+
+},2000);
 
 let pulse=0;
 
 function draw(){
 
     ctx.fillStyle="#080817";
-    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
 
     stars.forEach(star=>{
+
+        star.alpha += 0.02;
+
         ctx.beginPath();
-        ctx.arc(star.x,star.y,star.r,0,Math.PI*2);
-        ctx.fillStyle="white";
+
+        ctx.arc(
+            star.x,
+            star.y,
+            star.size,
+            0,
+            Math.PI*2
+        );
+
+        ctx.fillStyle=
+        `rgba(255,255,255,${
+        0.5+Math.sin(star.alpha)*0.5
+        })`;
+
         ctx.fill();
     });
 
     pulse += 0.05;
 
-    let scale = 15 + Math.sin(pulse)*1.5;
+    const scale =
+        15 + Math.sin(pulse)*1.5;
+
+    const cx = canvas.width/2;
+    const cy = canvas.height/2-60;
 
     ctx.beginPath();
 
     for(let i=0;i<=500;i++){
 
-        const t = i/500*Math.PI*2;
+        let t=i/500*Math.PI*2;
 
-        const x = cx + hx(t)*scale;
-        const y = cy - hy(t)*scale;
+        let x=
+            cx+
+            heartX(t)*scale;
 
-        if(i===0)
+        let y=
+            cy-
+            heartY(t)*scale;
+
+        if(i===0){
             ctx.moveTo(x,y);
-        else
+        }else{
             ctx.lineTo(x,y);
+        }
     }
 
     ctx.closePath();
 
+    ctx.shadowBlur=35;
+    ctx.shadowColor="#ff1744";
+
     ctx.fillStyle="#ff1744";
     ctx.fill();
 
-    ctx.strokeStyle="#ff8fa3";
     ctx.lineWidth=2;
+    ctx.strokeStyle="#ff93a6";
     ctx.stroke();
 
-    hearts.forEach(h=>{
+    ctx.shadowBlur=0;
 
-        h.y +=2;
+    hearts.forEach((heart,index)=>{
 
-        ctx.fillStyle="pink";
-        ctx.font=h.size+"px Arial";
-        ctx.fillText("❤️",h.x,h.y);
+        heart.y+=heart.speed;
 
+        ctx.font=
+        heart.size+"px Arial";
+
+        ctx.fillText(
+            "❤️",
+            heart.x,
+            heart.y
+        );
+
+        if(
+            heart.y>
+            canvas.height+50
+        ){
+            hearts.splice(index,1);
+        }
+    });
+
+    fireworks.forEach((firework,fIndex)=>{
+
+        firework.particles.forEach((p)=>{
+
+            p.life--;
+
+            ctx.beginPath();
+
+            ctx.arc(
+                firework.x+
+                p.dx*(60-p.life)/5,
+
+                firework.y+
+                p.dy*(60-p.life)/5,
+
+                3,
+                0,
+                Math.PI*2
+            );
+
+            ctx.fillStyle=
+            `hsl(${Math.random()*360},100%,70%)`;
+
+            ctx.fill();
+        });
+
+        firework.particles=
+        firework.particles.filter(
+            p=>p.life>0
+        );
+
+        if(
+            firework.particles.length===0
+        ){
+            fireworks.splice(
+                fIndex,
+                1
+            );
+        }
     });
 
     requestAnimationFrame(draw);
@@ -182,8 +289,36 @@ function draw(){
 draw();
 
 function playMusic(){
-    document.getElementById("bgmusic").play();
+    document
+    .getElementById("bgmusic")
+    .play();
 }
+
+const startDate =
+new Date("2026-05-31T00:00:00");
+
+function updateCounter(){
+
+    const today =
+    new Date();
+
+    const diff =
+    today - startDate;
+
+    const days =
+    Math.floor(
+        diff /
+        (1000*60*60*24)
+    );
+
+    document
+    .getElementById("countdown")
+    .innerHTML =
+    "ngai sl ke mnk eg ❤️ " +
+    days;
+}
+
+updateCounter();
 
 </script>
 
